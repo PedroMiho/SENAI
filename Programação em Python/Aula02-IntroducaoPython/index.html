@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Laboratório de Desafios Python</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --red: #e30613;
+            --wine: #681413;
+            --wine2: #9a1915;
+            --ink: #25272b;
+            --muted: #687078
+        }
+
+        body {
+            background: #f4f5f6;
+            color: var(--ink);
+            font-family: Inter, system-ui, "Segoe UI", sans-serif
+        }
+
+        .top {
+            background: white;
+            border-bottom: 1px solid #e5e6e8
+        }
+
+        .mark {
+            width: 12px;
+            height: 34px;
+            background: var(--red);
+            border-radius: 3px
+        }
+
+        .hero {
+            background: linear-gradient(115deg, var(--wine), var(--wine2));
+            color: white;
+            border-radius: 18px
+        }
+
+        .card {
+            border: 1px solid #e5e6e8;
+            border-radius: 16px;
+            box-shadow: 0 5px 18px #20212408
+        }
+
+        .kicker {
+            font-size: .72rem;
+            letter-spacing: .12em;
+            font-weight: 800;
+            color: var(--wine2);
+            text-transform: uppercase
+        }
+
+        .navchallenge .list-group-item {
+            border: 0;
+            border-radius: 10px !important;
+            margin: 0 0 7px;
+            background: #f0f1f2;
+            font-weight: 600
+        }
+
+        .navchallenge .active {
+            background: var(--wine);
+            color: white
+        }
+
+        .num {
+            display: inline-grid;
+            place-items: center;
+            width: 27px;
+            height: 27px;
+            border-radius: 50%;
+            background: var(--red);
+            color: white;
+            margin-right: 8px
+        }
+
+        .editor {
+            background: #17191d;
+            border-radius: 12px;
+            overflow: hidden
+        }
+
+        .editorbar {
+            background: #262a31;
+            color: #cdd1d8;
+            padding: 9px 13px;
+            font-size: .8rem
+        }
+
+        #code {
+            width: 100%;
+            min-height: 330px;
+            background: #17191d;
+            color: #f5f5f5;
+            border: 0;
+            outline: 0;
+            padding: 17px;
+            font: 14px/1.65 ui-monospace, Consolas, monospace;
+            resize: vertical
+        }
+
+        .console {
+            background: #111318;
+            color: #e0e4e9;
+            border-radius: 11px;
+            min-height: 95px;
+            padding: 14px;
+            white-space: pre-wrap;
+            font: 13px/1.6 ui-monospace, monospace
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 10px;
+            background: #f0f1f2
+        }
+
+        .ok {
+            background: #e8f6ed;
+            color: #17633a
+        }
+
+        .bad {
+            background: #fff0f0;
+            color: #8b1616
+        }
+
+        .btn-danger {
+            background: var(--red);
+            border-color: var(--red)
+        }
+
+        .btn-danger:hover {
+            background: #bd0610
+        }
+
+        .score {
+            font-size: 2rem;
+            font-weight: 850;
+            color: var(--wine)
+        }
+
+        .progress {
+            height: 8px
+        }
+
+        .progress-bar {
+            background: var(--red)
+        }
+
+        .smallmuted {
+            font-size: .86rem;
+            color: var(--muted)
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="top py-3">
+        <div class="container d-flex align-items-center gap-3">
+            <div class="mark"></div>
+            <div><b style="color:var(--wine)">LABORATÓRIO DE PROGRAMAÇÃO</b>
+                <div class="small text-secondary">Desafios práticos • Python</div>
+            </div><span class="badge text-bg-light border ms-auto">Execução no navegador</span>
+        </div>
+    </nav>
+    <main class="container py-4">
+        <section class="hero p-4 p-lg-5 mb-4">
+            <div class="small text-uppercase fw-bold mb-2" style="letter-spacing:.15em;color:#ffd7d7">Curso de
+                Programação em Python</div>
+            <h1 class="display-6 fw-bold">Desafios de lógica e programação</h1>
+            <p class="mb-0 col-lg-9 text-white-50">Escreva seu código, execute os testes automáticos, conquiste pontos e
+                gere um PDF com os enunciados e suas respostas.</p>
+        </section>
+        <div class="row g-3 mb-4">
+            <div class="col-md-8">
+                <div class="card p-3 h-100"><label class="form-label fw-semibold" for="student">Nome do
+                        aluno</label><input id="student" class="form-control" placeholder="Digite seu nome completo">
+                    <div class="smallmuted mt-2">O nome será incluído no relatório.</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card p-3 h-100 d-flex flex-row align-items-center justify-content-between">
+                    <div>
+                        <div class="kicker">Pontuação</div><span id="score" class="score">0</span><span
+                            class="text-secondary"> / 5</span>
+                        <div class="smallmuted">1 ponto por desafio</div>
+                    </div><i class="bi bi-trophy fs-1" style="color:var(--red)"></i>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4">
+            <aside class="col-lg-3">
+                <div class="card p-3">
+                    <div class="kicker mb-3">Lista de desafios</div>
+                    <div id="nav" class="list-group navchallenge"></div>
+                    <div class="d-flex justify-content-between smallmuted mt-3 mb-1"><span>Progresso</span><span
+                            id="progressText">0 de 5</span></div>
+                    <div class="progress">
+                        <div id="progress" class="progress-bar" style="width:0%"></div>
+                    </div>
+                </div>
+                <div class="card p-3 mt-3">
+                    <div class="kicker mb-2">Como funciona</div>
+                    <ol class="smallmuted ps-3 mb-0">
+                        <li>Leia o enunciado.</li>
+                        <li>Escreva seu código.</li>
+                        <li>Execute e avalie.</li>
+                        <li>Corrija se necessário.</li>
+                        <li>Gere o PDF para entregar.</li>
+                    </ol>
+                </div>
+            </aside>
+            <section class="col-lg-9">
+                <div class="card p-3 p-lg-4 mb-3">
+                    <div class="d-flex justify-content-between gap-2 flex-wrap">
+                        <div>
+                            <div id="kicker" class="kicker">DESAFIO 01</div>
+                            <h2 id="title" class="h3 fw-bold"></h2>
+                        </div><span id="badge" class="badge text-bg-secondary">Não avaliado</span>
+                    </div>
+                    <p id="desc" class="mt-3"></p>
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <div class="p-3 rounded-3 h-100" style="background:#f2f3f4">
+                                <div class="kicker mb-2">Enunciado e requisitos</div>
+                                <ul id="req" class="mb-0"></ul>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="p-3 border rounded-3 h-100">
+                                <div class="kicker mb-2">Exemplo E-P-S</div>
+                                <div id="example" class="small"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="smallmuted mt-3"><i class="bi bi-info-circle"></i> <span id="hint"></span></div>
+                </div>
+                <div class="card p-3 p-lg-4 mb-3">
+                    <div class="kicker mb-2">Dados de entrada do desafio</div>
+                    <p class="smallmuted mb-3">Preencha os campos abaixo. A aplicação enviará esses valores ao seu
+                        programa Python para testar a solução.</p>
+                    <div id="inputFields" class="row g-3"></div>
+                    <div class="smallmuted mt-2" id="inputHelp"></div>
+                    <div class="mt-3 p-3 rounded-3" style="background:#f2f3f4">
+                        <div class="kicker mb-1">Resultado esperado</div>
+                        <div id="expectedResult" class="font-monospace small">Preencha os campos para visualizar o
+                            resultado esperado.</div>
+                    </div>
+                </div>
+                <div class="card p-3 p-lg-4 mb-3">
+                    <div class="d-flex justify-content-between mb-2">
+                        <div class="kicker">Seu código</div><span class="small text-secondary">main.py</span>
+                    </div>
+                    <div class="editor">
+                        <div class="editorbar">● <span style="color:#e6b84d">●</span> <span
+                                style="color:#55b879">●</span>　Editor Python</div><textarea id="code" spellcheck="false"
+                            aria-label="Editor de código Python"></textarea>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap mt-3"><button id="run" class="btn btn-danger px-4"><i
+                                class="bi bi-play-fill"></i> Executar e avaliar</button><button id="reset"
+                            class="btn btn-outline-secondary">Restaurar modelo</button><button id="next"
+                            class="btn btn-outline-dark ms-md-auto">Próximo desafio →</button></div>
+                    <div id="feedback" class="status mt-3">Carregue o ambiente Python para começar.</div>
+                </div>
+                <div class="card p-3 p-lg-4">
+                    <div class="kicker mb-2">Saída do programa</div>
+                    <div id="console" class="console">A saída aparecerá aqui.</div>
+                </div>
+            </section>
+        </div>
+        <div class="card p-3 p-lg-4 mt-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <div class="kicker">Entrega do aluno</div>
+                    <h2 class="h4 fw-bold mb-1">Relatório em PDF</h2>
+                    <p class="smallmuted mb-0">Inclui os cinco enunciados, o código escrito em cada desafio, pontuação e
+                        resultado dos testes.</p>
+                </div>
+                <div class="col-md-4 text-md-end"><button id="pdf" class="btn btn-dark btn-lg"><i
+                            class="bi bi-file-earmark-pdf"></i> Gerar PDF para entrega</button></div>
+            </div>
+            <p class="smallmuted mt-3 mb-0">A execução usa Pyodide (Python via WebAssembly) diretamente no navegador. É
+                necessária conexão com a internet para carregar as bibliotecas na primeira abertura.</p>
+        </div>
+    </main>
+    <footer class="container py-4 text-center smallmuted">Laboratório didático • Programação em Python</footer>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        const tasks = [
+            { t: "Dados fictícios e variáveis/tipos", d: "Crie variáveis com dados fictícios de uma pessoa e utilize um tipo adequado para cada informação.", r: ["Crie nome como texto (str).", "Crie idade como inteiro (int).", "Crie altura como decimal (float).", "Crie estudante como lógico (bool).", "Exiba os quatro valores usando print()."], e: [["ENTRADA", "nome = 'Ana'\\nidade = 17\\naltura = 1.65\\nestudante = True"], ["PROCESSAMENTO", "Armazenar cada informação em uma variável do tipo adequado."], ["SAÍDA", "Ana • 17 • 1.65 • True"]], h: "Use exatamente os nomes nome, idade, altura e estudante. Os tipos serão verificados.", v: "", s: "" },
+            { t: "Entrada e soma de dois números", d: "Receba dois números informados pelo usuário, calcule a soma e apresente o resultado.", r: ["Leia dois valores usando input().", "Converta as entradas para números.", "Some os dois valores.", "Mostre o resultado usando print()."], e: [["ENTRADA", "12\\n8"], ["PROCESSAMENTO", "12 + 8 = 20"], ["SAÍDA", "20"]], h: "Informe dois números, um por linha. O resultado esperado será calculado com esses valores.", v: "12\\n8", s: "" },
+            { t: "Média de três notas", d: "Leia três notas, calcule a média aritmética e apresente o resultado.", r: ["Leia três notas com input().", "Converta as notas para números.", "Some as três notas.", "Divida a soma por 3.", "Mostre a média calculada."], e: [["ENTRADA", "7\\n8\\n9"], ["PROCESSAMENTO", "(7 + 8 + 9) ÷ 3 = 8"], ["SAÍDA", "8.0"]], h: "Informe três notas, uma por linha. O sistema calculará a média esperada.", v: "7\\n8\\n9", s: "" },
+            { t: "Valor final com desconto percentual", d: "Receba o preço original e o percentual de desconto, calcule o desconto e apresente o valor final.", r: ["Leia o preço do produto.", "Leia o percentual de desconto.", "Calcule desconto = preço × percentual ÷ 100.", "Subtraia o desconto do preço.", "Mostre o valor final."], e: [["ENTRADA", "Preço: 200\\nDesconto: 10%"], ["PROCESSAMENTO", "200 × 10 ÷ 100 = 20\\n200 − 20 = 180"], ["SAÍDA", "180.0"]], h: "Informe o preço e o percentual de desconto, um por linha.", v: "200\\n10", s: "" },
+            { t: "Conversão de temperatura: Fahrenheit e Kelvin", d: "Leia uma temperatura em Celsius, converta para Fahrenheit e Kelvin e apresente os três valores com uma casa decimal e suas unidades.", r: ["Leia a temperatura em Celsius usando input().", "Calcule Fahrenheit: F = (C × 9/5) + 32.", "Calcule Kelvin: K = C + 273,15.", "Apresente Celsius, Fahrenheit e Kelvin com uma casa decimal.", "Inclua as unidades °C, °F e K."], e: [["ENTRADA", "25 °C"], ["PROCESSAMENTO", "F = (25 × 9/5) + 32 = 77\nK = 25 + 273,15 = 298,15"], ["SAÍDA", "25,0 °C\n77,0 °F\n298,2 K"]], h: "Informe uma temperatura em Celsius. O sistema calculará e conferirá Fahrenheit e Kelvin.", v: "25", s: "" }
+        ];
+        let idx = 0, py = null, states = tasks.map(x => ({ code: x.s, passed: false, attempted: false, out: "", msg: "" }));
+        const $ = id => document.getElementById(id);
+        function score() { let n = states.filter(x => x.passed).length; $("score").textContent = n; $("progressText").textContent = n + " de 5"; $("progress").style.width = (n * 20) + "%"; nav() }
+        function nav() { $("nav").innerHTML = tasks.map((x, i) => `<button class="list-group-item list-group-item-action ${i === idx ? "active" : ""}" data-i="${i}"><span class="num">${i + 1}</span>${x.t}${states[i].passed ? ' <i class="bi bi-check-circle-fill float-end text-success"></i>' : ""}</button>`).join(""); document.querySelectorAll("#nav button").forEach(b => b.onclick = () => show(+b.dataset.i)) }
+        function fieldDefinitions(i) {
+            const defs = [
+                [{ id: "nome", label: "Nome", type: "text", value: "Ana" }, { id: "idade", label: "Idade", type: "number", value: "17" }, { id: "altura", label: "Altura (m)", type: "number", step: "0.01", value: "1.65" }, { id: "estudante", label: "É estudante?", type: "select", value: "True" }],
+                [{ id: "n1", label: "Primeiro número", type: "number", step: "any", value: "12" }, { id: "n2", label: "Segundo número", type: "number", step: "any", value: "8" }],
+                [{ id: "nota1", label: "Nota 1", type: "number", step: "any", value: "7" }, { id: "nota2", label: "Nota 2", type: "number", step: "any", value: "8" }, { id: "nota3", label: "Nota 3", type: "number", step: "any", value: "9" }],
+                [{ id: "preco", label: "Preço do produto (R$)", type: "number", step: "0.01", value: "200" }, { id: "desconto", label: "Desconto (%)", type: "number", step: "0.01", value: "10" }],
+                [{ id: "celsius", label: "Temperatura em Celsius (°C)", type: "number", step: "any", value: "25" }]
+            ];
+            return defs[i];
+        }
+        function fieldValues() {
+            return [...$("inputFields").querySelectorAll("[data-field]")].map(el => el.value);
+        }
+        function valuesAsInput() { return fieldValues().join("\n") }
+        function renderFields(i, values) {
+            const defs = fieldDefinitions(i);
+            $("inputFields").innerHTML = defs.map((f, n) => {
+                const value = values?.[n] ?? f.value;
+                const control = f.type === "select"
+                    ? `<select class="form-select" data-field="${f.id}"><option value="True" ${value === "True" ? "selected" : ""}>Sim (True)</option><option value="False" ${value === "False" ? "selected" : ""}>Não (False)</option></select>`
+                    : `<input class="form-control" data-field="${f.id}" type="${f.type}" ${f.step ? `step="${f.step}"` : ""} value="${String(value).replaceAll('"', "&quot;")}" ${f.type === "number" ? 'required' : ''}>`;
+                return `<div class="col-md-6"><label class="form-label fw-semibold" for="field_${f.id}">${f.label}</label>${control.replace(`data-field="${f.id}"`, `id="field_${f.id}" data-field="${f.id}"`)}</div>`;
+            }).join("");
+            $("inputFields").querySelectorAll("[data-field]").forEach(el => el.addEventListener("input", updateExpected));
+            $("inputFields").querySelectorAll("select").forEach(el => el.addEventListener("change", updateExpected));
+        }
+        function show(i) { idx = i; let t = tasks[i], s = states[i]; $("kicker").textContent = "DESAFIO " + String(i + 1).padStart(2, "0") + " • 1 PONTO"; $("title").textContent = t.t; $("desc").textContent = t.d; $("req").innerHTML = t.r.map(v => "<li>" + v + "</li>").join(""); $("example").innerHTML = t.e.map(v => `<div class="mb-2"><b style="color:var(--wine2)">${v[0]}</b><div class="font-monospace text-break">${v[1].replaceAll("\\n", "<br>")}</div></div>`).join(""); $("hint").textContent = t.h; $("code").value = s.code; renderFields(i, s.fieldValues || fieldDefinitions(i).map(f => f.value)); $("inputHelp").textContent = i === 0 ? "Os dados fictícios serão fornecidos às variáveis do programa; utilize os nomes e tipos solicitados." : "Os valores preenchidos serão enviados ao programa na mesma ordem dos campos apresentados."; updateExpected(); $("feedback").className = "status mt-3"; $("feedback").textContent = s.msg || "Escreva seu código e clique em Executar e avaliar."; $("console").textContent = s.out || "A saída aparecerá aqui."; $("badge").textContent = s.passed ? "Aprovado • 1 ponto" : s.attempted ? "Tentativa realizada" : "Não avaliado"; $("badge").className = "badge " + (s.passed ? "text-bg-success" : s.attempted ? "text-bg-warning" : "text-bg-secondary"); $("next").disabled = i === 4; nav() }
+        function updateExpected() { $("expectedResult").textContent = expectedLabel(idx, fieldValues()) }
+        function nums(s) { return (s.match(/[-+]?(?:\d+[.,]?\d*|[.,]\d+)/g) || []).map(x => Number(x.replace(",", "."))).filter(Number.isFinite) }
+        async function execute(code, inputs) {
+            py.globals.set("student_code", code); py.globals.set("test_inputs", inputs); let h = `import builtins,io,contextlib,json
+it=iter(test_inputs);old=builtins.input;builtins.input=lambda prompt="":str(next(it))
+scope={"__name__":"__main__"};buf=io.StringIO();err=None
+try:
+ with contextlib.redirect_stdout(buf): exec(compile(student_code,"<resposta>","exec"),scope)
+except Exception as e: err=type(e).__name__+": "+str(e)
+finally: builtins.input=old
+json.dumps({"out":buf.getvalue(),"err":err,"vars":{k:str(v) for k,v in scope.items() if not k.startswith("__")}},ensure_ascii=False)`;
+            return JSON.parse(await py.runPythonAsync(h))
+        }
+        function expectedLabel(i, values) {
+            if (!values || values.length === 0) return "Preencha os campos para visualizar o resultado esperado.";
+            if (i === 0) return `Variáveis esperadas: nome = "${values[0]}", idade = ${values[1]}, altura = ${values[2]}, estudante = ${values[3]}.`;
+            let n = values.map(Number);
+            if (i === 1 || i === 2 || i === 3 || i === 4) { if (values.some(v => v === "" || !Number.isFinite(Number(v)))) return "Preencha todos os campos com valores válidos."; }
+            if (i === 1) return "Soma esperada: " + (n[0] + n[1]);
+            if (i === 2) return "Média esperada: " + ((n[0] + n[1] + n[2]) / 3).toFixed(2);
+            if (i === 3) return "Valor final esperado: R$ " + (n[0] - n[0] * n[1] / 100).toFixed(2);
+            let f = (n[0] * 9 / 5) + 32, k = n[0] + 273.15;
+            return `Fahrenheit esperado: ${f.toFixed(1)} °F\nKelvin esperado: ${k.toFixed(1)} K`;
+        }
+        async function grade() {
+            let b = $("run"); b.disabled = true; b.textContent = "Executando...";
+            let s = states[idx], i = idx, code = $("code").value, values = fieldValues(), raw = valuesAsInput();
+            s.code = code; s.attempted = true; s.testInput = raw; s.fieldValues = values;
+            try {
+                if (!py) py = await loadPyodide();
+                let pass = false, why = "", outs = [];
+                if (i === 0) {
+                    let r = await execute(code, values); outs.push(r.out || "(sem saída)");
+                    if (r.err) why = r.err;
+                    else { let v = r.vars, expected = values; pass = typeof v.nome === "string" && v.nome === expected[0] && Number.isInteger(Number(v.idade)) && Number(v.idade) === Number(expected[1]) && Number(v.altura) === Number(expected[2]) && v.estudante === expected[3] && ["nome", "idade", "altura", "estudante"].every(k => k in v); if (!pass) why = "Confira os valores informados e os tipos: nome (str), idade (int), altura (float) e estudante (bool)."; }
+                } else {
+                    if (values.some(x => x === "")) throw new Error("Preencha todos os campos antes de executar.");
+                    if (i !== 0 && values.some(x => !Number.isFinite(Number(x)))) throw new Error("Todos os campos numéricos precisam conter valores válidos.");
+                    let r = await execute(code, values); outs.push(r.out || "(sem saída)");
+                    if (r.err) why = r.err;
+                    else {
+                        let n = values.map(Number), want = i === 1 ? [n[0] + n[1]] : i === 2 ? [(n[0] + n[1] + n[2]) / 3] : i === 3 ? [n[0] - n[0] * n[1] / 100] : [(n[0] * 9 / 5) + 32, n[0] + 273.15];
+                        let got = nums(r.out);
+                        pass = want.every(w => got.some(x => Math.abs(x - w) < .011));
+                        if (i === 4) { let low = r.out.toLowerCase(); pass = pass && low.includes("°c") && low.includes("°f") && low.includes("k") && /[0-9][,.][0-9]/.test(r.out); }
+                        if (!pass) why = "Confira os resultados esperados: " + (i === 4 ? want[0].toFixed(1) + " °F e " + want[1].toFixed(1) + " K" : want[0]) + ".";
+                        outs.push("Resultado esperado:\n" + (i === 4 ? want[0].toFixed(1) + " °F; " + want[1].toFixed(1) + " K" : want[0]));
+                    }
+                }
+                s.passed = pass; s.out = outs.join("\n\n"); s.msg = pass ? "Resultado correto! Você recebeu 1 ponto." : "Resultado incorreto. Nenhum ponto foi atribuído. " + why;
+                $("console").textContent = s.out; $("feedback").className = "status mt-3 " + (pass ? "ok" : "bad"); $("feedback").textContent = s.msg;
+                $("badge").textContent = pass ? "Aprovado • 1 ponto" : "Não aprovado • 0 ponto"; $("badge").className = "badge " + (pass ? "text-bg-success" : "text-bg-danger"); score();
+            } catch (e) { s.passed = false; s.out = String(e.message || e); s.msg = "Não foi possível aprovar: " + s.out; $("console").textContent = s.out; $("feedback").className = "status mt-3 bad"; $("feedback").textContent = s.msg; score(); }
+            finally { b.disabled = false; b.innerHTML = '<i class="bi bi-play-fill"></i> Executar e avaliar' }
+        }
+        $("code").addEventListener("input", () => states[idx].code = $("code").value); $("run").onclick = grade; $("reset").onclick = () => { $("code").value = tasks[idx].s; states[idx].code = tasks[idx].s }; $("next").onclick = () => show(Math.min(4, idx + 1));
+        function buildReport(jsPDF, tasks, states, name) {
+            const doc = new jsPDF(), W = 210, M = 14, CW = W - 2 * M;
+            const C = { red: [190, 18, 30], ink: [37, 39, 43], muted: [110, 110, 110], white: [255, 255, 255], gray: [245, 245, 245] };
+            const pts = states.filter(s => s.passed).length, nota = (pts * 10 / tasks.length).toFixed(1).replace(".", ",");
+            let y = 0;
+            const clean = t => String(t).replace(/−/g, "-").replace(/→/g, "->").replace(/\t/g, "    ");
+            const font = (size, style = "normal", color = C.ink, face = "helvetica") => { doc.setFont(face, style); doc.setFontSize(size); doc.setTextColor(...color) };
+            const box = (x, yy, w, h, color, r = 2) => { doc.setFillColor(...color); doc.roundedRect(x, yy, w, h, r, r, "F") };
+            const space = h => { if (y + h > 282) { doc.addPage(); y = 14 } };
+
+            // Cabeçalho com a nota final
+            doc.setFillColor(...C.red); doc.rect(0, 0, W, 44, "F");
+            font(17, "bold", C.white); doc.text("Laboratório de Desafios Python", M, 17);
+            font(11, "normal", C.white); doc.text(doc.splitTextToSize("Aluno(a): " + clean(name), 125)[0], M, 27);
+            font(9, "normal", C.white); doc.text("Gerado em: " + new Date().toLocaleString("pt-BR"), M, 35);
+            box(W - M - 42, 7, 42, 30, C.white, 4);
+            font(8, "bold", C.red); doc.text("NOTA FINAL", W - M - 21, 15, { align: "center" });
+            font(28, "bold", C.red); doc.text(nota, W - M - 21, 29, { align: "center" });
+            y = 53;
+
+            // Bloco com rótulo colorido e fundo; quebra de página linha a linha
+            function block(label, text, color, bg, opts = {}) {
+                const size = opts.size || 9, lh = size * .48, face = opts.face || "helvetica";
+                font(size, "normal", C.ink, face);
+                const lines = doc.splitTextToSize(clean(text), CW - 12);
+                space(7 + lh * Math.min(lines.length, 3) + 4);
+                font(8, "bold", color); doc.text(label, M, y + 3); y += 5;
+                let i = 0;
+                while (i < lines.length) {
+                    let fit = Math.floor((282 - y - 4) / lh);
+                    if (fit < 1) { doc.addPage(); y = 14; continue }
+                    const part = lines.slice(i, i + fit), h = part.length * lh + 4;
+                    box(M, y, CW, h, bg);
+                    doc.setFillColor(...color); doc.rect(M, y, 1.5, h, "F");
+                    font(size, "normal", opts.text || C.ink, face);
+                    part.forEach((l, k) => doc.text(l, M + 5, y + 2 + lh * (k + .75)));
+                    y += h; i += part.length;
+                }
+                y += 3;
+            }
+
+            tasks.forEach((t, i) => {
+                const s = states[i];
+                font(12, "bold");
+                const title = doc.splitTextToSize("DESAFIO " + (i + 1) + " — " + clean(t.t), CW - 8);
+                const h = title.length * 5.5 + 5;
+                space(h + 30);
+                box(M, y, CW, h, C.red);
+                font(12, "bold", C.white); doc.text(title, M + 4, y + 7);
+                y += h + 3;
+                block("ENUNCIADO", t.d, C.red, C.gray);
+                block("CÓDIGO", s.code || "(sem código)", C.red, C.gray, { face: "courier", size: 8.5 });
+                block("RESULTADO — " + (s.passed ? "CORRETO (1 ponto)" : "INCORRETO (0 ponto)"), s.out || "(ainda não executado)", C.red, C.gray, { face: "courier", size: 8.5 });
+                y += 5;
+            });
+
+            const pages = doc.getNumberOfPages();
+            for (let p = 1; p <= pages; p++) {
+                doc.setPage(p); font(8, "normal", C.muted);
+                doc.text(clean(name) + "  •  Nota " + nota, M, 291);
+                doc.text("Página " + p + " de " + pages, W - M, 291, { align: "right" });
+            }
+            return doc;
+        }
+        $("pdf").onclick = () => { if (!window.jspdf) { alert("Biblioteca de PDF não carregada. Verifique a conexão."); return } buildReport(window.jspdf.jsPDF, tasks, states, $("student").value.trim() || "Não informado").save("relatorio_desafios_python.pdf") };
+        show(0);
+    </script>
+</body>
+
+</html>
