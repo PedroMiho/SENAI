@@ -293,7 +293,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
         const tasks = [
-            { t: "Dados fictícios e variáveis/tipos", d: "Crie variáveis com dados fictícios de uma pessoa e utilize um tipo adequado para cada informação.", r: ["Crie nome como texto (str).", "Crie idade como inteiro (int).", "Crie altura como decimal (float).", "Crie estudante como lógico (bool).", "Exiba os quatro valores usando print()."], e: [["ENTRADA", "nome = 'Ana'\\nidade = 17\\naltura = 1.65\\nestudante = True"], ["PROCESSAMENTO", "Armazenar cada informação em uma variável do tipo adequado."], ["SAÍDA", "Ana • 17 • 1.65 • True"]], h: "Use exatamente os nomes nome, idade, altura e estudante. Os tipos serão verificados.", v: "", s: "" },
+            { t: "Dados fictícios e variáveis/tipos", d: "Crie variáveis com dados fictícios de uma pessoa e utilize um tipo adequado para cada informação.", r: ["Crie nome como texto (str).", "Crie idade como inteiro (int).", "Crie altura como decimal (float).", "Exiba os três valores usando print()."], e: [["ENTRADA", "nome = 'Ana'\\nidade = 17\\naltura = 1.65"], ["PROCESSAMENTO", "Armazenar cada informação em uma variável do tipo adequado."], ["SAÍDA", "Ana • 17 • 1.65"]], h: "Use exatamente os nomes nome, idade e altura. Os tipos serão verificados.", v: "", s: "" },
             { t: "Entrada e soma de dois números", d: "Receba dois números informados pelo usuário, calcule a soma e apresente o resultado.", r: ["Leia dois valores usando input().", "Converta as entradas para números.", "Some os dois valores.", "Mostre o resultado usando print()."], e: [["ENTRADA", "12\\n8"], ["PROCESSAMENTO", "12 + 8 = 20"], ["SAÍDA", "20"]], h: "Informe dois números, um por linha. O resultado esperado será calculado com esses valores.", v: "12\\n8", s: "" },
             { t: "Média de três notas", d: "Leia três notas, calcule a média aritmética e apresente o resultado.", r: ["Leia três notas com input().", "Converta as notas para números.", "Some as três notas.", "Divida a soma por 3.", "Mostre a média calculada."], e: [["ENTRADA", "7\\n8\\n9"], ["PROCESSAMENTO", "(7 + 8 + 9) ÷ 3 = 8"], ["SAÍDA", "8.0"]], h: "Informe três notas, uma por linha. O sistema calculará a média esperada.", v: "7\\n8\\n9", s: "" },
             { t: "Valor final com desconto percentual", d: "Receba o preço original e o percentual de desconto, calcule o desconto e apresente o valor final.", r: ["Leia o preço do produto.", "Leia o percentual de desconto.", "Calcule desconto = preço × percentual ÷ 100.", "Subtraia o desconto do preço.", "Mostre o valor final."], e: [["ENTRADA", "Preço: 200\\nDesconto: 10%"], ["PROCESSAMENTO", "200 × 10 ÷ 100 = 20\\n200 − 20 = 180"], ["SAÍDA", "180.0"]], h: "Informe o preço e o percentual de desconto, um por linha.", v: "200\\n10", s: "" },
@@ -305,7 +305,7 @@
         function nav() { $("nav").innerHTML = tasks.map((x, i) => `<button class="list-group-item list-group-item-action ${i === idx ? "active" : ""}" data-i="${i}"><span class="num">${i + 1}</span>${x.t}${states[i].passed ? ' <i class="bi bi-check-circle-fill float-end text-success"></i>' : ""}</button>`).join(""); document.querySelectorAll("#nav button").forEach(b => b.onclick = () => show(+b.dataset.i)) }
         function fieldDefinitions(i) {
             const defs = [
-                [{ id: "nome", label: "Nome", type: "text", value: "Ana" }, { id: "idade", label: "Idade", type: "number", value: "17" }, { id: "altura", label: "Altura (m)", type: "number", step: "0.01", value: "1.65" }, { id: "estudante", label: "É estudante?", type: "select", value: "True" }],
+                [{ id: "nome", label: "Nome", type: "text", value: "Ana" }, { id: "idade", label: "Idade", type: "number", value: "17" }, { id: "altura", label: "Altura (m)", type: "number", step: "0.01", value: "1.65" }],
                 [{ id: "n1", label: "Primeiro número", type: "number", step: "any", value: "12" }, { id: "n2", label: "Segundo número", type: "number", step: "any", value: "8" }],
                 [{ id: "nota1", label: "Nota 1", type: "number", step: "any", value: "7" }, { id: "nota2", label: "Nota 2", type: "number", step: "any", value: "8" }, { id: "nota3", label: "Nota 3", type: "number", step: "any", value: "9" }],
                 [{ id: "preco", label: "Preço do produto (R$)", type: "number", step: "0.01", value: "200" }, { id: "desconto", label: "Desconto (%)", type: "number", step: "0.01", value: "10" }],
@@ -345,7 +345,7 @@ json.dumps({"out":buf.getvalue(),"err":err,"vars":{k:str(v) for k,v in scope.ite
         }
         function expectedLabel(i, values) {
             if (!values || values.length === 0) return "Preencha os campos para visualizar o resultado esperado.";
-            if (i === 0) return `Variáveis esperadas: nome = "${values[0]}", idade = ${values[1]}, altura = ${values[2]}, estudante = ${values[3]}.`;
+            if (i === 0) return `Variáveis esperadas: nome = "${values[0]}", idade = ${values[1]}, altura = ${values[2]}.`;
             let n = values.map(Number);
             if (i === 1 || i === 2 || i === 3 || i === 4) { if (values.some(v => v === "" || !Number.isFinite(Number(v)))) return "Preencha todos os campos com valores válidos."; }
             if (i === 1) return "Soma esperada: " + (n[0] + n[1]);
@@ -364,7 +364,7 @@ json.dumps({"out":buf.getvalue(),"err":err,"vars":{k:str(v) for k,v in scope.ite
                 if (i === 0) {
                     let r = await execute(code, values); outs.push(r.out || "(sem saída)");
                     if (r.err) why = r.err;
-                    else { let v = r.vars, expected = values; pass = typeof v.nome === "string" && v.nome === expected[0] && Number.isInteger(Number(v.idade)) && Number(v.idade) === Number(expected[1]) && Number(v.altura) === Number(expected[2]) && v.estudante === expected[3] && ["nome", "idade", "altura", "estudante"].every(k => k in v); if (!pass) why = "Confira os valores informados e os tipos: nome (str), idade (int), altura (float) e estudante (bool)."; }
+                    else { let v = r.vars, expected = values; pass = typeof v.nome === "string" && v.nome === expected[0] && Number.isInteger(Number(v.idade)) && Number(v.idade) === Number(expected[1]) && Number(v.altura) === Number(expected[2]) && ["nome", "idade", "altura"].every(k => k in v); if (!pass) why = "Use exatamente as variáveis nome (str), idade (int) e altura (float) e confira os valores informados."; }
                 } else {
                     if (values.some(x => x === "")) throw new Error("Preencha todos os campos antes de executar.");
                     if (i !== 0 && values.some(x => !Number.isFinite(Number(x)))) throw new Error("Todos os campos numéricos precisam conter valores válidos.");
