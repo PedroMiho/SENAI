@@ -360,7 +360,7 @@ json.dumps({"out":buf.getvalue(),"err":err,"vars":{k:str(v) for k,v in scope.ite
             s.code = code; s.attempted = true; s.testInput = raw; s.fieldValues = values;
             try {
                 if (!py) py = await loadPyodide();
-                let pass = false, why = "", outs = [];
+                let pass = false, why = "", tip = "", outs = [];
                 if (i === 0) {
                     let r = await execute(code, values); outs.push(r.out || "(sem saída)");
                     if (r.err) why = r.err;
@@ -372,14 +372,20 @@ json.dumps({"out":buf.getvalue(),"err":err,"vars":{k:str(v) for k,v in scope.ite
                     if (r.err) why = r.err;
                     else {
                         let n = values.map(Number), want = i === 1 ? [n[0] + n[1]] : i === 2 ? [(n[0] + n[1] + n[2]) / 3] : i === 3 ? [n[0] - n[0] * n[1] / 100] : [(n[0] * 9 / 5) + 32, n[0] + 273.15];
+                        // Confere o valor guardado nas variáveis e, se não houver, o que foi impresso.
+                        // Tolerância: 0,06 nas temperaturas (resposta com 1 casa decimal) e 0,011 nos demais.
+                        let tol = i === 4 ? .06 : .011;
+                        let saved = Object.values(r.vars).filter(v => v.trim() !== "").map(Number).filter(Number.isFinite);
                         let got = nums(r.out);
-                        pass = want.every(w => got.some(x => Math.abs(x - w) < .011));
-                        if (i === 4) { let low = r.out.toLowerCase(); pass = pass && low.includes("°c") && low.includes("°f") && low.includes("k") && /[0-9][,.][0-9]/.test(r.out); }
+                        const found = w => saved.some(x => Math.abs(x - w) < tol) || got.some(x => Math.abs(x - w) < tol);
+                        pass = r.out.trim() !== "" && want.every(found);
+                        // Unidades: geram apenas uma dica, sem tirar o ponto.
+                        if (i === 4 && pass) { let low = r.out.toLowerCase().replaceAll("º", "°"); if (!["°c", "°f", "k"].every(u => low.includes(u))) tip = " Dica: mostre os três valores com as unidades °C, °F e K."; }
                         if (!pass) why = "Confira os resultados esperados: " + (i === 4 ? want[0].toFixed(1) + " °F e " + want[1].toFixed(1) + " K" : want[0]) + ".";
                         outs.push("Resultado esperado:\n" + (i === 4 ? want[0].toFixed(1) + " °F; " + want[1].toFixed(1) + " K" : want[0]));
                     }
                 }
-                s.passed = pass; s.out = outs.join("\n\n"); s.msg = pass ? "Resultado correto! Você recebeu 1 ponto." : "Resultado incorreto. Nenhum ponto foi atribuído. " + why;
+                s.passed = pass; s.out = outs.join("\n\n"); s.msg = pass ? "Resultado correto! Você recebeu 1 ponto." + tip : "Resultado incorreto. Nenhum ponto foi atribuído. " + why;
                 $("console").textContent = s.out; $("feedback").className = "status mt-3 " + (pass ? "ok" : "bad"); $("feedback").textContent = s.msg;
                 $("badge").textContent = pass ? "Aprovado • 1 ponto" : "Não aprovado • 0 ponto"; $("badge").className = "badge " + (pass ? "text-bg-success" : "text-bg-danger"); score();
             } catch (e) { s.passed = false; s.out = String(e.message || e); s.msg = "Não foi possível aprovar: " + s.out; $("console").textContent = s.out; $("feedback").className = "status mt-3 bad"; $("feedback").textContent = s.msg; score(); }
